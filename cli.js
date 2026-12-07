@@ -191,12 +191,11 @@ async function main() {
         // lastRedeemDate 以 redeem-state.json 为准：文件里的日期覆盖 Secret 里的
         // 同字段；文件不存在/不合法时沿用 Secret 的值。读文件失败绝不影响主流程。
         redeemConfig = applyRedeemState(redeemConfig);
-        if (!isRedeemRunAllowed(process.env.GITHUB_EVENT_NAME, new Date().getUTCHours())) {
-          // 防同一天重复兑换：daily.yml 每天跑两班（08:00 / 20:00 CST），只允许
-          // 早班（UTC 0 点）执行兑换。状态文件回写是主防线，这条是兜底（万一回写
-          // 推不上去，晚班也不会在同一天再兑一次）。
+        if (!isRedeemRunAllowed(process.env.GITHUB_EVENT_NAME, process.env.CTYUN_REDEEM_SCHEDULE)) {
+          // 防同一天重复兑换：daily.yml 每天跑两班（09:23 / 21:23 CST），只允许
+          // 早班 cron 执行兑换。按原始 cron 判断，不受 GitHub 实际启动延迟影响。
           results.redeem = '跳过（晚班不执行兑换，防同一天重复下单）';
-          onLog('Redeem', '自动兑换跳过：本次为晚班（20:00）定时跑，兑换只在早班（08:00）执行，防同一天重复下单', 'info');
+          onLog('Redeem', '自动兑换跳过：本次为晚班（21:23）定时跑，兑换只在早班（09:23）执行，防同一天重复下单', 'info');
         } else {
           const r = await executeRedeem(client, acc, redeemConfig, onLog);
           if (r.status === 'success') {
