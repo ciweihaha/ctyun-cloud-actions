@@ -2,8 +2,8 @@ name: 天翼云电脑每日任务
 
 on:
   schedule:
-    - cron: '0 0 * * *'   # 08:00 Asia/Shanghai
-    - cron: '0 12 * * *'  # 20:00 Asia/Shanghai
+    - cron: '23 1 * * *'  # 09:23 Asia/Shanghai（避开整点高峰，GitHub 定时任务整点最容易被推迟甚至丢掉）
+    - cron: '23 13 * * *' # 21:23 Asia/Shanghai（同上）
   workflow_dispatch:
 
 # G10: 最小权限——兑换成功后要把 redeem-state.json 的变化推回仓库，
