@@ -50,6 +50,8 @@ jobs:
           # 自动兑换配置（redeemConfig JSON，见 README）。Secret 不存在时 GitHub 传空串，
           # cli.js 按未配置处理：兑换跳过，不报错退出，其他三项任务不受影响。
           CTYUN_REDEEM: ${{ secrets.CTYUN_REDEEM }}
+          # 将触发本次运行的原始 cron 传给程序；按 cron 区分早晚班，不依赖 runner 启动时刻。
+          CTYUN_REDEEM_SCHEDULE: ${{ github.event.schedule }}
         run: node cli.js
       # 回写兑换日期：node cli.js 兑换成功后会把当天日期写进 redeem-state.json，
       # 这一步把文件变化 commit 并推回 main 分支，下次跑就能读到最新日期。
