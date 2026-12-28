@@ -118,10 +118,11 @@ return DESKTOP_BOUND_PROD_TYPES.includes(String(prodType || '').toLowerCase().tr
 * Actions 两班限流：定时跑只允许早班执行兑换，防同一天重复下单。
 * @param {string|undefined} eventName - process.env.GITHUB_EVENT_NAME
 * （'schedule' 为定时，'workflow_dispatch' 为手动触发，未设置视为本地运行）
-* @param {number} utcHour - new Date().getUTCHours()（08:00 CST = UTC 0 点）
+* @param {string|undefined} scheduledCron - GitHub 提供的原始 schedule cron 表达式
 */
-function isRedeemRunAllowed(eventName, utcHour) {
-if (eventName === 'schedule') return utcHour === 0;
+function isRedeemRunAllowed(eventName, scheduledCron) {
+// 不依赖 runner 实际启动小时（GitHub 可能延迟 schedule）；只认早班 cron。
+if (eventName === 'schedule') return scheduledCron === '23 1 * * *';
 return true;
 }
 

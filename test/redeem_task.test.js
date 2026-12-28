@@ -80,16 +80,16 @@ test('isRedeemDueToday：无 prodId 返回 false', () => {
 
 // ---------- 两班限流 ----------
 
-test('isRedeemRunAllowed：定时跑只允许早班（UTC 0 点）', () => {
-  assert.equal(isRedeemRunAllowed('schedule', 0), true);
-  assert.equal(isRedeemRunAllowed('schedule', 12), false);
-  assert.equal(isRedeemRunAllowed('schedule', 8), false);
+test('isRedeemRunAllowed：只允许 daily.yml 的早班 cron，不受实际启动延迟影响', () => {
+  assert.equal(isRedeemRunAllowed('schedule', '23 1 * * *'), true);
+  assert.equal(isRedeemRunAllowed('schedule', '23 13 * * *'), false);
+  assert.equal(isRedeemRunAllowed('schedule', undefined), false);
 });
 
 test('isRedeemRunAllowed：手动触发与本地运行不受限', () => {
-  assert.equal(isRedeemRunAllowed('workflow_dispatch', 12), true);
-  assert.equal(isRedeemRunAllowed(undefined, 12), true);
-  assert.equal(isRedeemRunAllowed('', 12), true);
+  assert.equal(isRedeemRunAllowed('workflow_dispatch', '23 13 * * *'), true);
+  assert.equal(isRedeemRunAllowed(undefined, undefined), true);
+  assert.equal(isRedeemRunAllowed('', undefined), true);
 });
 
 // ---------- executeRedeem ----------
